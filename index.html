@@ -281,7 +281,7 @@ async function logVisit(){
  const pos=await getPos();if(pos)send({type:'visitpos',uid,lat:pos.lat,lon:pos.lon,city:ip?ip.city:'',country:ip?ip.country:'',src:'gps'})}
 function startUser(){logVisit();enter('user')}
 $('inUser').onclick=startUser;
-$('inAdmin').onclick=()=>{$('pw').hidden=false;$('pwi').focus()};
+$('inAdmin').onclick=()=>{if(API){window.open(API,'_blank')}else{$('pw').hidden=false;$('pwi').focus()}};
 $('pwgo').onclick=async()=>{const pw=$('pwi').value;$('pwmsg').textContent='جارٍ التحقق…';
  try{
   if(API){const r=await api('admin',pw);if(r&&r.ok){ADMIN_PW=pw;$('pwmsg').textContent='';enter('admin')}else $('pwmsg').textContent='كلمة السر غير صحيحة.'}
