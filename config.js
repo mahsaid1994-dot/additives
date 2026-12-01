@@ -1,1 +1,1 @@
-window.CFG={url:"https://script.google.com/macros/s/AKfycbxGoRluKHQT13mlLcPtzzZ49RgPlh_bGki0BUBhm7b5w4GGolwjIw2Z6DcsMCQdMtVbhA/exec"};
+window.CFG={url:"https://script.google.com/macros/s/AKfycbyZu8Jm5zUwrbgXJFyFQ9UEMc1MMGwtmJi6Z_IzLl5l9ea-XDiQWNsSmvnHohwoV2RkuQ/exec"};
