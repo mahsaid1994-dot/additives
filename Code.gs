@@ -6,7 +6,14 @@ var VISITS = 'visits', SUGS = 'suggestions';
 var VH = ['time', 'uid', 'device', 'os', 'tz', 'lat', 'lon', 'city', 'country', 'src'];
 
 function sheet_(name, headers) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.create('additives-data');
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('SSID');
+  var ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) {} }
+  if (!ss) {
+    ss = SpreadsheetApp.create('additives-data');
+    props.setProperty('SSID', ss.getId());
+  }
   var sh = ss.getSheetByName(name);
   if (!sh) { sh = ss.insertSheet(name); sh.appendRow(headers); }
   return sh;
@@ -54,9 +61,17 @@ function doPost(e) {
   }
 }
 
+function out_(o, a) {
+  var cb = a && a.callback;
+  if (cb && /^[A-Za-z_][A-Za-z0-9_]*$/.test(cb)) {
+    return ContentService.createTextOutput(cb + '(' + JSON.stringify(o) + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return json_(o);
+}
+
 function doGet(e) {
   var a = e && e.parameter ? e.parameter : {};
-  if (a.action !== 'admin' || !pwOk_(a.pw)) return json_({ ok: false });
+  if (a.action !== 'admin' || !pwOk_(a.pw)) return out_({ ok: false }, a);
   var out = { ok: true, visits: [], suggestions: [] };
   var v = sheet_(VISITS, VH).getDataRange().getValues();
   for (var i = 1; i < v.length; i++) {
@@ -64,5 +79,5 @@ function doGet(e) {
   }
   var s = sheet_(SUGS, ['time', 'uid', 'text']).getDataRange().getValues();
   for (var j = 1; j < s.length; j++) out.suggestions.push({ time: s[j][0], text: s[j][2] });
-  return json_(out);
+  return out_(out, a);
 }

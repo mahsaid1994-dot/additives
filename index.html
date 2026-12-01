@@ -255,7 +255,8 @@ let ADMIN_PW='';
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function enter(mode){document.body.dataset.mode=mode;$('intro').hidden=true;window.scrollTo(0,0);if(mode==='admin')loadAdmin()}
 function stopVid(){}
-async function api(action,pw){const r=await fetch(API+'?action='+action+'&pw='+encodeURIComponent(pw||''));const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error('HTTP '+r.status+' '+t.slice(0,80).replace(/\s+/g,' '))}}
+function jsonp(action,pw){return new Promise((res,rej)=>{const cb='cb'+Date.now();const sc=document.createElement('script');const t=setTimeout(()=>{cleanup();rej(new Error('jsonp timeout'))},20000);function cleanup(){clearTimeout(t);delete window[cb];sc.remove()}window[cb]=d=>{cleanup();res(d)};sc.onerror=()=>{cleanup();rej(new Error('jsonp blocked'))};sc.src=API+'?action='+action+'&pw='+encodeURIComponent(pw||'')+'&callback='+cb;document.head.appendChild(sc)})}
+async function api(action,pw){try{const r=await fetch(API+'?action='+action+'&pw='+encodeURIComponent(pw||''));return JSON.parse(await r.text())}catch(e){return await jsonp(action,pw)}}
 function send(o){try{return fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)}).then(()=>true,()=>false)}catch(e){return Promise.resolve(false)}}
 function myId(){let u='';try{u=localStorage.getItem('uid')||'';if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('uid',u)}}catch(e){u=u||'anon'}return u}
 const TYPE_AR={pc:'كمبيوتر (PC)',mobile:'موبايل',tablet:'تابلت'};
