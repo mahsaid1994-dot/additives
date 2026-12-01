@@ -255,7 +255,7 @@ let ADMIN_PW='';
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function enter(mode){document.body.dataset.mode=mode;$('intro').hidden=true;window.scrollTo(0,0);if(mode==='admin')loadAdmin()}
 function stopVid(){}
-async function api(action,pw){const r=await fetch(API+'?action='+action+'&pw='+encodeURIComponent(pw||''));return await r.json()}
+async function api(action,pw){const r=await fetch(API+'?action='+action+'&pw='+encodeURIComponent(pw||''));const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error('HTTP '+r.status+' '+t.slice(0,80).replace(/\s+/g,' '))}}
 function send(o){try{return fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)}).then(()=>true,()=>false)}catch(e){return Promise.resolve(false)}}
 function myId(){let u='';try{u=localStorage.getItem('uid')||'';if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('uid',u)}}catch(e){u=u||'anon'}return u}
 const TYPE_AR={pc:'كمبيوتر (PC)',mobile:'موبايل',tablet:'تابلت'};
@@ -286,7 +286,7 @@ $('pwgo').onclick=async()=>{const pw=$('pwi').value;$('pwmsg').textContent='جا
   if(API){const r=await api('admin',pw);if(r&&r.ok){ADMIN_PW=pw;$('pwmsg').textContent='';enter('admin')}else $('pwmsg').textContent='كلمة السر غير صحيحة.'}
   else if(ADMIN_H&&await sha(pw)===ADMIN_H){$('pwmsg').textContent='';enter('admin')}
   else $('pwmsg').textContent='كلمة السر غير صحيحة.'
- }catch(e){$('pwmsg').textContent='تعذّر الاتصال بالخادم. تأكد من الإنترنت ومن رابط الربط في ملف config.js.'}};
+ }catch(e){$('pwmsg').textContent='تعذّر الاتصال بالخادم. ['+(e&&e.message||e)+']'}};
 $('pwi').addEventListener('keydown',e=>{if(e.key==='Enter')$('pwgo').click()});
 function mailto(body){const a=document.createElement('a');a.href='mailto:'+MAIL+'?subject='+encodeURIComponent('مقترحات على برنامج المواد المضافة')+'&body='+encodeURIComponent(body);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
 function copyTxt(t){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>false)}catch(e){}
